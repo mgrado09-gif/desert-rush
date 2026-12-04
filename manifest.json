@@ -1,0 +1,20 @@
+{
+  "name": "Desert Rush",
+  "short_name": "Desert Rush",
+  "description": "2D Desert and City Car Racing Game",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1e1b18",
+  "theme_color": "#1e1b18",
+  "categories": ["games"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%231e1b18'/%3E%3Cpath d='M0 360 Q140 270 280 340 T512 310 L512 512 L0 512 Z' fill='%23d97706'/%3E%3Crect x='130' y='245' width='220' height='65' rx='22' fill='%23f59e0b'/%3E%3Crect x='175' y='205' width='120' height='50' rx='16' fill='%23fef3c7'/%3E%3Ccircle cx='185' cy='315' r='34' fill='%23111827'/%3E%3Ccircle cx='185' cy='315' r='14' fill='%239ca3af'/%3E%3Ccircle cx='305' cy='315' r='34' fill='%23111827'/%3E%3Ccircle cx='305' cy='315' r='14' fill='%239ca3af'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "dev.workers.mgrado09.desert_rush.twa",
+        "sha256_cert_fingerprints": ["62:8D:06:00:7A:60:8F:A1:F3:BA:0D:38:1F:7A:E0:14:92:ED:71:B3:F3:87:0A:B3:20:6D:4B:6D:B1:4B:89:5C"]
+      }
+    }]

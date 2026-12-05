@@ -6,294 +6,70 @@
   <meta name="theme-color" content="#1e1b18" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>Desert & City Rush 2D | سباق السيارات</title>
+  <title>Desert Rush 2D | سباق السيارات</title>
   <link rel="manifest" href="/manifest.json" />
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
-      });
+      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
     }
   </script>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-    }
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #141210;
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      color: #fff;
-    }
-    #gameCanvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      touch-action: none;
-    }
-    #hud {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      pointer-events: none;
-      z-index: 10;
-    }
-    .hud-group {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .badge {
-      background: rgba(20, 18, 16, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-weight: 700;
-      font-size: 14px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .bar-wrap {
-      width: 145px;
-      height: 18px;
-      background: rgba(20, 18, 16, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 999px;
-      overflow: hidden;
-      position: relative;
-    }
-    .bar-fill {
-      height: 100%;
-      width: 100%;
-      transition: width 0.08s linear;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #141210; font-family: system-ui, sans-serif; color: #fff; }
+    #gameCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    #hud { position: fixed; top: 0; left: 0; right: 0; padding: 12px 16px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 10; }
+    .hud-group { display: flex; flex-direction: column; gap: 8px; }
+    .badge { background: rgba(20,18,16,0.8); border: 1px solid rgba(255,255,255,0.15); border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+    .bar-wrap { width: 145px; height: 18px; background: rgba(20,18,16,0.85); border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; overflow: hidden; position: relative; }
+    .bar-fill { height: 100%; width: 100%; transition: width 0.08s linear; }
     #fuelFill { background: linear-gradient(90deg, #ef4444, #f59e0b, #22c55e); }
     #nitroFill { background: linear-gradient(90deg, #0284c7, #38bdf8); }
-    .bar-label {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      text-shadow: 0 1px 2px #000;
-    }
-    #pauseBtn {
-      pointer-events: auto;
-      background: rgba(20, 18, 16, 0.85);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 12px;
-      width: 42px;
-      height: 42px;
-      font-size: 18px;
-      cursor: pointer;
-    }
-    #controls {
-      position: fixed;
-      bottom: 18px;
-      left: 18px;
-      right: 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      pointer-events: none;
-      z-index: 15;
-    }
-    .ctrl-btn {
-      pointer-events: auto;
-      touch-action: none;
-      width: 82px;
-      height: 82px;
-      border-radius: 50%;
-      border: 3px solid rgba(255, 255, 255, 0.35);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 13px;
-      color: #fff;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-      transition: transform 0.06s;
-    }
-    .ctrl-btn.active {
-      transform: scale(0.91);
-      filter: brightness(1.2);
-    }
-    #btnBrake {
-      background: radial-gradient(circle at 30% 30%, #64748b, #334155);
-    }
-    .right-pedals {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-    #btnNitro {
-      width: 60px;
-      height: 60px;
-      background: radial-gradient(circle at 30% 30%, #38bdf8, #0369a1);
-      font-size: 18px;
-    }
-    #btnGas {
-      background: radial-gradient(circle at 30% 30%, #fb923c, #ea580c);
-    }
-    .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 13, 11, 0.94);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 30;
-    }
+    .bar-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; text-shadow: 0 1px 2px #000; }
+    #pauseBtn { pointer-events: auto; background: rgba(20,18,16,0.85); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 12px; width: 42px; height: 42px; font-size: 18px; cursor: pointer; }
+    #controls { position: fixed; bottom: 18px; left: 18px; right: 18px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 15; }
+    .ctrl-btn { pointer-events: auto; touch-action: none; width: 82px; height: 82px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.35); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,0.45); }
+    .ctrl-btn.active { transform: scale(0.91); filter: brightness(1.2); }
+    #btnBrake { background: radial-gradient(circle at 30% 30%, #64748b, #334155); }
+    .right-pedals { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    #btnNitro { width: 60px; height: 60px; background: radial-gradient(circle at 30% 30%, #38bdf8, #0369a1); font-size: 18px; }
+    #btnGas { background: radial-gradient(circle at 30% 30%, #fb923c, #ea580c); }
+    .overlay { position: fixed; inset: 0; background: rgba(15,13,11,0.94); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 30; }
     .hidden { display: none !important; }
-    .panel {
-      background: #211d1a;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 20px;
-      width: 100%;
-      max-width: 640px;
-      max-height: 92vh;
-      overflow-y: auto;
-      touch-action: pan-y;
-      padding: 18px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-    }
-    h1 {
-      font-size: 22px;
-      margin-bottom: 4px;
-      color: #fbbf24;
-    }
-    p.sub {
-      font-size: 13px;
-      color: #cbd5e1;
-      margin-bottom: 12px;
-    }
-    .top-coins {
-      display: inline-block;
-      background: rgba(251, 191, 36, 0.15);
-      border: 1px solid #fbbf24;
-      color: #fde68a;
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-weight: 800;
-      margin-bottom: 12px;
-    }
-    .section-title {
-      text-align: right;
-      font-size: 14px;
-      font-weight: 700;
-      color: #94a3b8;
-      margin: 8px 0 6px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .card {
-      background: #2b2622;
-      border: 2px solid transparent;
-      border-radius: 14px;
-      padding: 10px 8px;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-    .card.selected {
-      border-color: #f59e0b;
-      background: #362e27;
-    }
+    .panel { background: #211d1a; border: 1px solid rgba(255,255,255,0.14); border-radius: 20px; width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; touch-action: pan-y; padding: 18px; text-align: center; }
+    h1 { font-size: 22px; margin-bottom: 4px; color: #fbbf24; }
+    p.sub { font-size: 13px; color: #cbd5e1; margin-bottom: 12px; }
+    .top-coins { display: inline-block; background: rgba(251,191,36,0.15); border: 1px solid #fbbf24; color: #fde68a; padding: 5px 14px; border-radius: 999px; font-weight: 800; margin-bottom: 12px; }
+    .section-title { text-align: right; font-size: 14px; font-weight: 700; color: #94a3b8; margin: 8px 0 6px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .card { background: #2b2622; border: 2px solid transparent; border-radius: 14px; padding: 10px 8px; cursor: pointer; }
+    .card.selected { border-color: #f59e0b; background: #362e27; }
     .card h3 { font-size: 14px; margin-bottom: 3px; }
     .card small { display: block; color: #94a3b8; font-size: 11px; margin-bottom: 6px; }
-    .car-preview {
-      height: 22px;
-      width: 58px;
-      margin: 4px auto 6px;
-      border-radius: 8px 14px 4px 4px;
-    }
-    .btn {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 12px;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-      color: #fff;
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      margin-top: 6px;
-    }
-    .btn-secondary {
-      background: #334155;
-      font-size: 14px;
-      padding: 10px;
-    }
-    .btn-sm {
-      padding: 6px 8px;
-      font-size: 12px;
-      border-radius: 8px;
-      border: none;
-      font-weight: 700;
-      cursor: pointer;
-      width: 100%;
-    }
+    .car-preview { height: 22px; width: 58px; margin: 4px auto 6px; border-radius: 8px 14px 4px 4px; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; color: #fff; background: linear-gradient(135deg, #f59e0b, #d97706); margin-top: 6px; }
+    .btn-secondary { background: #334155; font-size: 14px; padding: 10px; }
+    .btn-sm { padding: 6px 8px; font-size: 12px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; width: 100%; }
     .btn-buy { background: #16a34a; color: #fff; }
     .btn-equip { background: #0284c7; color: #fff; }
     .btn-equipped { background: #475569; color: #e2e8f0; }
-    .stats-box {
-      background: #181512;
-      border-radius: 12px;
-      padding: 12px;
-      margin: 12px 0;
-      display: flex;
-      justify-content: space-around;
-    }
+    .stats-box { background: #181512; border-radius: 12px; padding: 12px; margin: 12px 0; display: flex; justify-content: space-around; }
     .stat-item span { display: block; font-size: 12px; color: #94a3b8; }
     .stat-item strong { font-size: 18px; color: #fbbf24; }
   </style>
 </head>
 <body>
-
   <canvas id="gameCanvas"></canvas>
-
   <div id="hud" class="hidden">
     <div class="hud-group">
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <div class="badge">🪙 <span id="hudCoins">0</span></div>
         <div class="badge">🏁 <span id="hudDist">0</span>m / <span id="hudGoal">1000</span>m</div>
       </div>
-      <div class="bar-wrap">
-        <div id="fuelFill" class="bar-fill"></div>
-        <div class="bar-label">الوقود FUEL</div>
-      </div>
-      <div class="bar-wrap">
-        <div id="nitroFill" class="bar-fill"></div>
-        <div class="bar-label">نيترو NITRO</div>
-      </div>
+      <div class="bar-wrap"><div id="fuelFill" class="bar-fill"></div><div class="bar-label">الوقود FUEL</div></div>
+      <div class="bar-wrap"><div id="nitroFill" class="bar-fill"></div><div class="bar-label">نيترو NITRO</div></div>
     </div>
-    <button id="pauseBtn" aria-label="إيقاف مؤقت">❚❚</button>
+    <button id="pauseBtn">❚❚</button>
   </div>
-
   <div id="controls" class="hidden">
     <button id="btnBrake" class="ctrl-btn">◀<br>فرامل</button>
     <div class="right-pedals">
@@ -301,61 +77,37 @@
       <button id="btnGas" class="ctrl-btn">▶<br>بنزين</button>
     </div>
   </div>
-
   <div id="menuOverlay" class="overlay">
     <div class="panel">
       <h1>🏎️ سباق الصحراء والمدينة</h1>
       <p class="sub">اجمع العملات وتجاوز المراحل لفتح أسرع السيارات</p>
       <div class="top-coins">رصيدك: 🪙 <span id="menuCoins">0</span></div>
-
       <div class="section-title">1. اختر المضمار (المرحلة)</div>
       <div class="grid" id="trackGrid"></div>
-
       <div class="section-title">2. المرآب (اختر أو اشترِ سيارة)</div>
       <div class="grid" id="garageGrid"></div>
-
       <button id="startBtn" class="btn">ابدأ السباق 🚀</button>
     </div>
   </div>
-
   <div id="endOverlay" class="overlay hidden">
     <div class="panel">
       <h1 id="endTitle">انتهى السباق!</h1>
       <p id="endReason" class="sub">نفد الوقود قبل الوصول لخط النهاية</p>
       <div class="stats-box">
-        <div class="stat-item">
-          <span>المسافة المقطوعة</span>
-          <strong id="endDist">0m</strong>
-        </div>
-        <div class="stat-item">
-          <span>العملات المكتسبة</span>
-          <strong id="endCoins">+0</strong>
-        </div>
+        <div class="stat-item"><span>المسافة المقطوعة</span><strong id="endDist">0m</strong></div>
+        <div class="stat-item"><span>العملات المكتسبة</span><strong id="endCoins">+0</strong></div>
       </div>
       <button id="restartBtn" class="btn">العب مرة أخرى 🔄</button>
       <button id="toMenuBtn" class="btn btn-secondary">العودة إلى المرآب 🏠</button>
     </div>
   </div>
-
 <script>
 (() => {
   const STORAGE_KEY = 'desert_city_rush_v1';
-  const defaultState = {
-    coins: 0,
-    unlockedCars: ['starter'],
-    selectedCar: 'starter',
-    selectedTrack: 'desert'
-  };
-
+  const defaultState = { coins: 0, unlockedCars: ['starter'], selectedCar: 'starter', selectedTrack: 'desert' };
   let saveData = { ...defaultState };
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) saveData = { ...defaultState, ...JSON.parse(raw) };
-  } catch (e) {}
-
-  function persist() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch (e) {}
-  }
+  try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) saveData = { ...defaultState, ...JSON.parse(raw) }; } catch (e) {}
+  const persist = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch (e) {} };
 
   const CARS = [
     { id: 'starter', name: 'سيارة البداية', color: '#f59e0b', roof: '#fef3c7', price: 0, maxSpeed: 640, accel: 520, fuelRate: 4.5, desc: 'متوازنة للانطلاق' },
@@ -365,50 +117,18 @@
   ];
 
   const TRACKS = [
-    {
-      id: 'desert',
-      name: '🏜️ كثبان الصحراء',
-      goal: 1000,
-      skyTop: '#d97706',
-      skyBottom: '#fde68a',
-      groundFill: '#b45309',
-      roadStroke: '#fef08a',
-      hillAmp: 75,
-      hillFreq: 0.0042,
-      desc: 'تلال رملية ومنحدرات مثيرة'
-    },
-    {
-      id: 'city',
-      name: '🌃 طريق المدينة السريع',
-      goal: 1600,
-      skyTop: '#0f172a',
-      skyBottom: '#1e3a8a',
-      groundFill: '#1e293b',
-      roadStroke: '#38bdf8',
-      hillAmp: 42,
-      hillFreq: 0.0028,
-      desc: 'جسر ليلي سريع وعوائق أكثر'
-    }
+    { id: 'desert', name: '🏜️ كثبان الصحراء', goal: 1000, skyTop: '#d97706', skyBottom: '#fde68a', groundFill: '#b45309', roadStroke: '#fef08a', hillAmp: 75, hillFreq: 0.0042, desc: 'تلال رملية ومنحدرات مثيرة' },
+    { id: 'city', name: '🌃 طريق المدينة السريع', goal: 1600, skyTop: '#0f172a', skyBottom: '#1e3a8a', groundFill: '#1e293b', roadStroke: '#38bdf8', hillAmp: 42, hillFreq: 0.0028, desc: 'جسر ليلي سريع وعوائق أكثر' }
   ];
 
-  const canvas = document.getElementById('gameCanvas');
-  const ctx = canvas.getContext('2d');
-  let W = window.innerWidth;
-  let H = window.innerHeight;
+  const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
+  let W = innerWidth, H = innerHeight;
+  const resize = () => { W = canvas.width = innerWidth; H = canvas.height = innerHeight; };
+  addEventListener('resize', resize); resize();
 
-  function resize() {
-    W = canvas.width = window.innerWidth;
-    H = canvas.height = window.innerHeight;
-  }
-  window.addEventListener('resize', resize);
-  resize();
-
-  const menuOverlay = document.getElementById('menuOverlay');
-  const endOverlay = document.getElementById('endOverlay');
-  const hud = document.getElementById('hud');
-  const controls = document.getElementById('controls');
-  const trackGrid = document.getElementById('trackGrid');
-  const garageGrid = document.getElementById('garageGrid');
+  const menuOverlay = document.getElementById('menuOverlay'), endOverlay = document.getElementById('endOverlay');
+  const hud = document.getElementById('hud'), controls = document.getElementById('controls');
+  const trackGrid = document.getElementById('trackGrid'), garageGrid = document.getElementById('garageGrid');
 
   function renderMenu() {
     document.getElementById('menuCoins').textContent = saveData.coins;
@@ -417,135 +137,53 @@
       const div = document.createElement('div');
       div.className = 'card' + (saveData.selectedTrack === t.id ? ' selected' : '');
       div.innerHTML = `<h3>${t.name}</h3><small>${t.desc} (${t.goal}m)</small>`;
-      div.onclick = () => {
-        saveData.selectedTrack = t.id;
-        persist();
-        renderMenu();
-      };
+      div.onclick = () => { saveData.selectedTrack = t.id; persist(); renderMenu(); };
       trackGrid.appendChild(div);
     });
-
     garageGrid.innerHTML = '';
     CARS.forEach(c => {
-      const unlocked = saveData.unlockedCars.includes(c.id);
-      const selected = saveData.selectedCar === c.id;
+      const unlocked = saveData.unlockedCars.includes(c.id), selected = saveData.selectedCar === c.id;
       const div = document.createElement('div');
       div.className = 'card' + (selected ? ' selected' : '');
-      let btnHtml = '';
-      if (selected) {
-        btnHtml = `<button class="btn-sm btn-equipped">مُختارة ✓</button>`;
-      } else if (unlocked) {
-        btnHtml = `<button class="btn-sm btn-equip">اختر السيارة</button>`;
-      } else {
-        btnHtml = `<button class="btn-sm btn-buy">شراء 🪙 ${c.price}</button>`;
-      }
-      div.innerHTML = `
-        <div class="car-preview" style="background:${c.color}; border-top:6px solid ${c.roof};"></div>
-        <h3>${c.name}</h3>
-        <small>${c.desc}</small>
-        ${btnHtml}
-      `;
+      const btnHtml = selected ? `<button class="btn-sm btn-equipped">مُختارة ✓</button>` : unlocked ? `<button class="btn-sm btn-equip">اختر السيارة</button>` : `<button class="btn-sm btn-buy">شراء 🪙 ${c.price}</button>`;
+      div.innerHTML = `<div class="car-preview" style="background:${c.color};border-top:6px solid ${c.roof};"></div><h3>${c.name}</h3><small>${c.desc}</small>${btnHtml}`;
       div.onclick = () => {
-        if (unlocked) {
-          saveData.selectedCar = c.id;
-          persist();
-          renderMenu();
-        } else if (saveData.coins >= c.price) {
-          saveData.coins -= c.price;
-          saveData.unlockedCars.push(c.id);
-          saveData.selectedCar = c.id;
-          persist();
-          renderMenu();
-        }
+        if (unlocked) { saveData.selectedCar = c.id; persist(); renderMenu(); }
+        else if (saveData.coins >= c.price) { saveData.coins -= c.price; saveData.unlockedCars.push(c.id); saveData.selectedCar = c.id; persist(); renderMenu(); }
       };
       garageGrid.appendChild(div);
     });
   }
 
-  let running = false;
-  let paused = false;
-  let input = { gas: false, brake: false, nitro: false };
-  let player = {};
-  let items = [];
-  let obstacles = [];
-  let runCoins = 0;
-  let lastTime = 0;
-
-  function getTrack() {
-    return TRACKS.find(t => t.id === saveData.selectedTrack) || TRACKS[0];
-  }
-  function getCar() {
-    return CARS.find(c => c.id === saveData.selectedCar) || CARS[0];
-  }
-
-  function terrainY(x, tr) {
-    const base = H * 0.72;
-    if (x < 250) return base;
-    return base + Math.sin(x * tr.hillFreq) * tr.hillAmp + Math.cos(x * tr.hillFreq * 0.5) * (tr.hillAmp * 0.45);
-  }
-
-  function terrainSlope(x, tr) {
-    const d = 4;
-    return Math.atan2(terrainY(x + d, tr) - terrainY(x - d, tr), d * 2);
-  }
+  let running = false, paused = false, input = { gas: false, brake: false, nitro: false };
+  let player = {}, items = [], obstacles = [], runCoins = 0, lastTime = 0;
+  const getTrack = () => TRACKS.find(t => t.id === saveData.selectedTrack) || TRACKS[0];
+  const getCar = () => CARS.find(c => c.id === saveData.selectedCar) || CARS[0];
+  const terrainY = (x, tr) => x < 250 ? H * 0.72 : H * 0.72 + Math.sin(x * tr.hillFreq) * tr.hillAmp + Math.cos(x * tr.hillFreq * 0.5) * (tr.hillAmp * 0.45);
+  const terrainSlope = (x, tr) => Math.atan2(terrainY(x + 4, tr) - terrainY(x - 4, tr), 8);
 
   function startGame() {
-    try {
-      if (screen.orientation && screen.orientation.lock) {
-        screen.orientation.lock('landscape').catch(() => {});
-      }
-    } catch (e) {}
-
-    const tr = getTrack();
-    const car = getCar();
-    player = {
-      x: 120,
-      y: terrainY(120, tr) - 24,
-      vx: 0,
-      vy: 0,
-      angle: 0,
-      fuel: 100,
-      nitro: 100,
-      onGround: true,
-      car,
-      tr
-    };
-    runCoins = 0;
-    items = [];
-    obstacles = [];
-
+    try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
+    const tr = getTrack(), car = getCar();
+    player = { x: 120, y: terrainY(120, tr) - 24, vx: 0, vy: 0, angle: 0, fuel: 100, nitro: 100, onGround: true, car, tr };
+    runCoins = 0; items = []; obstacles = [];
     const goalPx = tr.goal * 20;
     for (let px = 450; px < goalPx; px += 220) {
       items.push({ x: px, type: 'coin', collected: false });
-      if (Math.random() < 0.35) {
-        items.push({ x: px + 60, type: 'coin', collected: false });
-      }
+      if (Math.random() < 0.35) items.push({ x: px + 60, type: 'coin', collected: false });
     }
-    for (let px = 1600; px < goalPx; px += 1550) {
-      items.push({ x: px, type: 'fuel', collected: false });
-    }
-    for (let px = 1100; px < goalPx - 400; px += (tr.id === 'city' ? 950 : 1250)) {
-      obstacles.push({ x: px, hit: false });
-    }
-
+    for (let px = 1600; px < goalPx; px += 1550) items.push({ x: px, type: 'fuel', collected: false });
+    for (let px = 1100; px < goalPx - 400; px += (tr.id === 'city' ? 950 : 1250)) obstacles.push({ x: px, hit: false });
     document.getElementById('hudGoal').textContent = tr.goal;
-    menuOverlay.classList.add('hidden');
-    endOverlay.classList.add('hidden');
-    hud.classList.remove('hidden');
-    controls.classList.remove('hidden');
-    running = true;
-    paused = false;
-    lastTime = performance.now();
+    menuOverlay.classList.add('hidden'); endOverlay.classList.add('hidden');
+    hud.classList.remove('hidden'); controls.classList.remove('hidden');
+    running = true; paused = false; lastTime = performance.now();
     requestAnimationFrame(loop);
   }
 
   function finishGame(won, reason) {
-    running = false;
-    saveData.coins += runCoins;
-    persist();
-    hud.classList.add('hidden');
-    controls.classList.add('hidden');
-    endOverlay.classList.remove('hidden');
+    running = false; saveData.coins += runCoins; persist();
+    hud.classList.add('hidden'); controls.classList.add('hidden'); endOverlay.classList.remove('hidden');
     document.getElementById('endTitle').textContent = won ? '🏆 فزت بالمرحلة!' : '💥 انتهى السباق!';
     document.getElementById('endReason').textContent = reason;
     document.getElementById('endDist').textContent = Math.floor(player.x / 20) + 'm';
@@ -553,37 +191,117 @@
   }
 
   function bindHold(el, key) {
-    const on = (e) => { e.preventDefault(); input[key] = true; el.classList.add('active'); };
-    const off = (e) => { e.preventDefault(); input[key] = false; el.classList.remove('active'); };
-    el.addEventListener('pointerdown', on);
-    el.addEventListener('pointerup', off);
-    el.addEventListener('pointerleave', off);
-    el.addEventListener('pointercancel', off);
+    const on = e => { e.preventDefault(); input[key] = true; el.classList.add('active'); };
+    const off = e => { e.preventDefault(); input[key] = false; el.classList.remove('active'); };
+    el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off);
+    el.addEventListener('pointerleave', off); el.addEventListener('pointercancel', off);
   }
   bindHold(document.getElementById('btnGas'), 'gas');
   bindHold(document.getElementById('btnBrake'), 'brake');
   bindHold(document.getElementById('btnNitro'), 'nitro');
 
-  window.addEventListener('keydown', e => {
-    if (e.code === 'ArrowRight' || e.code === 'KeyD') input.gas = true;
-    if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.brake = true;
-    if (e.code === 'Space' || e.code === 'ShiftLeft') input.nitro = true;
-  });
-  window.addEventListener('keyup', e => {
-    if (e.code === 'ArrowRight' || e.code === 'KeyD') input.gas = false;
-    if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.brake = false;
-    if (e.code === 'Space' || e.code === 'ShiftLeft') input.nitro = false;
-  });
+  addEventListener('keydown', e => { if (e.code === 'ArrowRight' || e.code === 'KeyD') input.gas = true; if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.brake = true; if (e.code === 'Space') input.nitro = true; });
+  addEventListener('keyup', e => { if (e.code === 'ArrowRight' || e.code === 'KeyD') input.gas = false; if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.brake = false; if (e.code === 'Space') input.nitro = false; });
 
   document.getElementById('startBtn').onclick = startGame;
   document.getElementById('restartBtn').onclick = startGame;
-  document.getElementById('toMenuBtn').onclick = () => {
-    endOverlay.classList.add('hidden');
-    menuOverlay.classList.remove('hidden');
-    renderMenu();
-  };
+  document.getElementById('toMenuBtn').onclick = () => { endOverlay.classList.add('hidden'); menuOverlay.classList.remove('hidden'); renderMenu(); };
   document.getElementById('pauseBtn').onclick = () => {
-    paused = !paused;
-    document.getElementById('pauseBtn').textContent = paused ? '▶' : '❚❚';
-    if (!paused) {
-      lastTime = performance.now();
+    paused = !paused; document.getElementById('pauseBtn').textContent = paused ? '▶' : '❚❚';
+    if (!paused) { lastTime = performance.now(); requestAnimationFrame(loop); }
+  };
+
+  function update(dt) {
+    const { car, tr } = player;
+    const usingNitro = input.nitro && player.nitro > 0 && input.gas;
+    const boost = usingNitro ? 1.45 : 1;
+    player.nitro = usingNitro ? Math.max(0, player.nitro - 32 * dt) : Math.min(100, player.nitro + 10 * dt);
+    if (input.gas) player.vx += car.accel * boost * dt;
+    else if (input.brake) player.vx -= car.accel * 1.1 * dt;
+    else player.vx *= Math.pow(0.25, dt);
+    player.vx = Math.max(-220, Math.min(car.maxSpeed * boost, player.vx));
+    player.x = Math.max(80, player.x + player.vx * dt);
+
+    const gY = terrainY(player.x, tr) - 22, slope = terrainSlope(player.x, tr);
+    if (player.y < gY - 2) { player.vy += 1250 * dt; player.y += player.vy * dt; player.onGround = false; player.angle += 0.6 * dt; }
+    else { player.y = gY; player.vy = 0; player.onGround = true; player.angle += (slope - player.angle) * Math.min(1, 14 * dt); }
+
+    player.fuel = Math.max(0, player.fuel - (input.gas ? car.fuelRate * 1.3 : car.fuelRate * 0.55) * dt);
+    items.forEach(it => { if (!it.collected && Math.abs(player.x - it.x) < 46) { it.collected = true; if (it.type === 'coin') runCoins += 10; else player.fuel = Math.min(100, player.fuel + 45); } });
+    obstacles.forEach(ob => { if (!ob.hit && Math.abs(player.x - ob.x) < 40 && player.onGround) { ob.hit = true; player.vx *= 0.35; player.fuel = Math.max(0, player.fuel - 14); } });
+
+    const distMeters = Math.floor(player.x / 20);
+    document.getElementById('hudCoins').textContent = runCoins;
+    document.getElementById('hudDist').textContent = distMeters;
+    document.getElementById('fuelFill').style.width = player.fuel + '%';
+    document.getElementById('nitroFill').style.width = player.nitro + '%';
+    if (distMeters >= tr.goal) { runCoins += tr.id === 'city' ? 150 : 80; finishGame(true, 'أكملت المضمار بنجاح وحصلت على مكافأة الفوز!'); }
+    else if (player.fuel <= 0 && Math.abs(player.vx) < 25) finishGame(false, 'نفد الوقود قبل الوصول إلى خط النهاية!');
+  }
+
+  function draw() {
+    const { tr, car } = player, camX = player.x - W * 0.26;
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, tr.skyTop); grad.addColorStop(1, tr.skyBottom);
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = tr.id === 'city' ? 'rgba(15,23,42,0.55)' : 'rgba(180,83,9,0.28)';
+    for (let i = -1; i < Math.ceil(W / 180) + 2; i++) {
+      const bx = i * 180 - ((camX * 0.25) % 180);
+      if (tr.id === 'city') { const bh = 110 + ((Math.abs(i) * 53) % 130); ctx.fillRect(bx, H * 0.72 - bh, 110, bh + 150); }
+      else { ctx.beginPath(); ctx.arc(bx + 90, H * 0.76, 130, Math.PI, 0); ctx.fill(); }
+    }
+
+    ctx.beginPath(); ctx.moveTo(0, H);
+    for (let sx = 0; sx <= W + 20; sx += 16) ctx.lineTo(sx, terrainY(camX + sx, tr));
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fillStyle = tr.groundFill; ctx.fill();
+
+    ctx.beginPath();
+    for (let sx = 0; sx <= W + 20; sx += 16) { const wy = terrainY(camX + sx, tr); sx === 0 ? ctx.moveTo(sx, wy) : ctx.lineTo(sx, wy); }
+    ctx.strokeStyle = tr.roadStroke; ctx.lineWidth = 5; ctx.stroke();
+
+    const finishX = tr.goal * 20 - camX;
+    if (finishX > -40 && finishX < W + 40) {
+      const fy = terrainY(tr.goal * 20, tr);
+      ctx.fillStyle = '#fff'; ctx.fillRect(finishX, fy - 110, 6, 110);
+      ctx.fillStyle = '#22c55e'; ctx.fillRect(finishX + 6, fy - 110, 48, 30);
+    }
+
+    items.forEach(it => {
+      if (it.collected) return;
+      const sx = it.x - camX; if (sx < -40 || sx > W + 40) return;
+      const sy = terrainY(it.x, tr) - 24;
+      if (it.type === 'coin') { ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(sx, sy, 12, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2; ctx.stroke(); }
+      else { ctx.fillStyle = '#ef4444'; ctx.fillRect(sx - 12, sy - 16, 24, 28); ctx.fillStyle = '#fff'; ctx.fillRect(sx - 6, sy - 10, 12, 6); }
+    });
+
+    obstacles.forEach(ob => {
+      const sx = ob.x - camX; if (sx < -40 || sx > W + 40) return;
+      const sy = terrainY(ob.x, tr);
+      ctx.fillStyle = ob.hit ? '#64748b' : '#f97316';
+      ctx.beginPath(); ctx.moveTo(sx - 14, sy); ctx.lineTo(sx, sy - 28); ctx.lineTo(sx + 14, sy); ctx.closePath(); ctx.fill();
+    });
+
+    ctx.save(); ctx.translate(player.x - camX, player.y); ctx.rotate(player.angle);
+    if (input.nitro && player.nitro > 0 && input.gas) {
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.moveTo(-36, 2); ctx.lineTo(-64 - Math.random() * 18, 7); ctx.lineTo(-36, 12); ctx.fill();
+    }
+    ctx.fillStyle = car.color; ctx.beginPath(); ctx.roundRect(-36, -12, 72, 22, 8); ctx.fill();
+    ctx.fillStyle = car.roof; ctx.beginPath(); ctx.roundRect(-18, -25, 38, 15, 6); ctx.fill();
+    [-22, 22].forEach(wx => {
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(wx, 12, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.arc(wx, 12, 5, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  function loop(now) {
+    if (!running || paused) return;
+    const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
+    update(dt); draw(); requestAnimationFrame(loop);
+  }
+  renderMenu();
+})();
+</script>
+</body>
+</html>

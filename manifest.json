@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Desert Rush",
   "short_name": "Desert Rush",
-  "description": "2D Desert and City Car Racing Game",
+  "description": "سباق سيارات صحراوي مع عشر سيارات وترقيات وعوائق متحركة",
   "start_url": "/",
   "scope": "/",
   "display": "fullscreen",

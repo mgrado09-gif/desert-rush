@@ -1,4 +1,4 @@
-const CACHE_NAME = 'desert-rush-v3';
+const CACHE_NAME = 'desert-rush-v4';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

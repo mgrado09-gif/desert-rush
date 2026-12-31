@@ -3,305 +3,261 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#1e1b18" />
+  <meta name="theme-color" content="#21170f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>Desert Rush 2D | سباق السيارات</title>
+  <title>Desert Rush | سباق الصحراء</title>
   <link rel="manifest" href="/manifest.json" />
   <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
-    }
+    if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
   </script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #141210; font-family: system-ui, sans-serif; color: #fff; }
-    #gameCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
-    #hud { position: fixed; top: 0; left: 0; right: 0; padding: 12px 16px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 10; }
-    .hud-group { display: flex; flex-direction: column; gap: 8px; }
-    .badge { background: rgba(20,18,16,0.8); border: 1px solid rgba(255,255,255,0.15); border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
-    .bar-wrap { width: 145px; height: 18px; background: rgba(20,18,16,0.85); border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; overflow: hidden; position: relative; }
-    .bar-fill { height: 100%; width: 100%; transition: width 0.08s linear; }
-    #fuelFill { background: linear-gradient(90deg, #ef4444, #f59e0b, #22c55e); }
-    #nitroFill { background: linear-gradient(90deg, #0284c7, #38bdf8); }
-    .bar-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; text-shadow: 0 1px 2px #000; }
-    #pauseBtn { pointer-events: auto; background: rgba(20,18,16,0.85); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 12px; width: 42px; height: 42px; font-size: 18px; cursor: pointer; }
-    #controls { position: fixed; bottom: 18px; left: 18px; right: 18px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 15; }
-    .ctrl-btn { pointer-events: auto; touch-action: none; width: 82px; height: 82px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.35); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,0.45); }
-    .ctrl-btn.active { transform: scale(0.91); filter: brightness(1.2); }
-    #btnBrake { background: radial-gradient(circle at 30% 30%, #64748b, #334155); }
-    .right-pedals { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-    #btnNitro { width: 60px; height: 60px; background: radial-gradient(circle at 30% 30%, #38bdf8, #0369a1); font-size: 18px; }
-    #btnGas { background: radial-gradient(circle at 30% 30%, #fb923c, #ea580c); }
-    .overlay { position: fixed; inset: 0; background: rgba(15,13,11,0.94); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 30; }
-    .hidden { display: none !important; }
-    .panel { background: #211d1a; border: 1px solid rgba(255,255,255,0.14); border-radius: 20px; width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; touch-action: pan-y; padding: 18px; text-align: center; }
-    h1 { font-size: 22px; margin-bottom: 4px; color: #fbbf24; }
-    p.sub { font-size: 13px; color: #cbd5e1; margin-bottom: 12px; }
-    .top-coins { display: inline-block; background: rgba(251,191,36,0.15); border: 1px solid #fbbf24; color: #fde68a; padding: 5px 14px; border-radius: 999px; font-weight: 800; margin-bottom: 12px; }
-    .section-title { text-align: right; font-size: 14px; font-weight: 700; color: #94a3b8; margin: 8px 0 6px; }
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
-    .card { background: #2b2622; border: 2px solid transparent; border-radius: 14px; padding: 10px 8px; cursor: pointer; }
-    .card.selected { border-color: #f59e0b; background: #362e27; }
-    .card h3 { font-size: 14px; margin-bottom: 3px; }
-    .card small { display: block; color: #94a3b8; font-size: 11px; margin-bottom: 6px; }
-    .car-preview { height: 22px; width: 58px; margin: 4px auto 6px; border-radius: 8px 14px 4px 4px; }
-    .btn { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; color: #fff; background: linear-gradient(135deg, #f59e0b, #d97706); margin-top: 6px; }
-    .btn-secondary { background: #334155; font-size: 14px; padding: 10px; }
-    .btn-sm { padding: 6px 8px; font-size: 12px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; width: 100%; }
-    .btn-buy { background: #16a34a; color: #fff; }
-    .btn-equip { background: #0284c7; color: #fff; }
-    .btn-equipped { background: #475569; color: #e2e8f0; }
-    .stats-box { background: #181512; border-radius: 12px; padding: 12px; margin: 12px 0; display: flex; justify-content: space-around; }
-    .stat-item span { display: block; font-size: 12px; color: #94a3b8; }
-    .stat-item strong { font-size: 18px; color: #fbbf24; }
+    :root { color-scheme: dark; --gold:#fbbf24; --panel:#211b16; --muted:#cbd5e1; }
+    * { box-sizing:border-box; margin:0; padding:0; user-select:none; -webkit-user-select:none; }
+    html,body { width:100%; height:100%; overflow:hidden; background:#20160e; color:#fff; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+    #gameCanvas { position:fixed; inset:0; display:block; width:100%; height:100%; touch-action:none; }
+    #hud { position:fixed; inset:0 0 auto; z-index:5; display:flex; justify-content:space-between; align-items:flex-start; padding:10px 12px; pointer-events:none; direction:ltr; }
+    .hud-stack { display:flex; flex-direction:column; gap:6px; }
+    .badge { display:inline-flex; align-items:center; gap:6px; padding:6px 11px; border-radius:999px; border:1px solid #ffffff42; background:#17120edb; font-size:13px; font-weight:800; text-shadow:0 1px 3px #000; }
+    #speedBadge { min-width:106px; justify-content:center; padding:7px 14px; border:2px solid #fbbf2488; }
+    #speed { color:#fde68a; font-size:26px; line-height:1; font-variant-numeric:tabular-nums; }
+    .speed-unit { color:#e2e8f0; font-size:10px; letter-spacing:.08em; }
+    #pauseBtn { pointer-events:auto; border:1px solid #ffffff55; background:#17120edb; border-radius:11px; width:42px; height:42px; color:white; font-size:18px; }
+    #controls { position:fixed; z-index:6; inset:auto 0 14px; display:flex; justify-content:space-between; align-items:flex-end; padding:0 14px; pointer-events:none; direction:ltr; }
+    .control-cluster { display:flex; gap:9px; align-items:flex-end; pointer-events:auto; }
+    .ctrl { width:68px; height:68px; border:2px solid #ffffff7a; border-radius:20px; color:white; background:#15100dbb; box-shadow:0 5px 16px #0008; font-weight:900; font-size:24px; touch-action:none; }
+    .ctrl small { display:block; font-size:10px; line-height:1.1; }
+    .ctrl:active,.ctrl.active { transform:scale(.93); filter:brightness(1.25); }
+    #leftBtn,#rightBtn { background:linear-gradient(145deg,#475569dd,#172033ee); }
+    #gasBtn { background:linear-gradient(145deg,#f97316,#b9380c); }
+    #brakeBtn { background:linear-gradient(145deg,#64748b,#334155); }
+    #nitroBtn { width:58px;height:58px;background:linear-gradient(145deg,#38bdf8,#0369a1); }
+    .overlay { position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; padding:12px; background:#100d0beF; }
+    .hidden { display:none !important; }
+    .panel { width:min(680px,100%); max-height:94vh; overflow:auto; border-radius:22px; padding:18px; text-align:center; background:linear-gradient(160deg,#2c241d,#171411); border:1px solid #ffffff24; box-shadow:0 24px 70px #000b; touch-action:pan-y; }
+    h1 { color:var(--gold); font-size:clamp(21px,5vw,30px); margin-bottom:5px; }
+    .sub { color:var(--muted); font-size:13px; line-height:1.5; margin-bottom:12px; }
+    .topline { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin:10px 0; }
+    .pill { background:#fbbf241e; border:1px solid #fbbf2477; color:#fde68a; border-radius:999px; padding:6px 12px; font-weight:800; font-size:13px; }
+    .section { text-align:right; color:#cbd5e1; font-weight:800; font-size:14px; margin:12px 0 7px; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .card { padding:10px; border-radius:13px; background:#ffffff0b; border:1px solid #ffffff1c; text-align:right; }
+    .card.selected { border:2px solid var(--gold); background:#fbbf2414; }
+    .car-head { display:flex; align-items:center; gap:9px; }
+    .car-swatch { width:42px;height:23px;border-radius:8px 12px 5px 5px;border:2px solid #ffffff66;box-shadow:inset 0 7px #ffffff2a; flex:none; }
+    .car-name { font-size:13px; font-weight:900; }
+    .car-meta { color:#cbd5e1; font-size:10px; margin-top:3px; }
+    .car-actions { display:flex; align-items:center; gap:6px; margin-top:8px; }
+    .mini { border:0; border-radius:8px; padding:7px 8px; color:white; font-weight:800; font-size:11px; background:#0369a1; flex:1; }
+    .mini.buy { background:#15803d; }
+    .mini.upgrade { background:#7c3aed; }
+    .mini:disabled { opacity:.55; }
+    .main-btn { width:100%; margin-top:11px; padding:13px; border:0; border-radius:13px; background:linear-gradient(135deg,#f59e0b,#c2410c); color:white; font-size:16px; font-weight:900; }
+    .secondary { background:#334155; }
+    .stats { display:flex; justify-content:space-around; gap:8px; margin:12px 0; padding:12px 7px; background:#0004; border-radius:12px; }
+    .stats strong { display:block; color:#fde68a; font-size:18px; }
+    .stats span { color:#cbd5e1; font-size:11px; }
+    @media(max-width:480px) { .ctrl { width:59px;height:62px;border-radius:18px; } #nitroBtn{width:51px;height:51px}.panel{padding:14px}.card{padding:8px}.car-meta{font-size:9px} }
   </style>
 </head>
 <body>
-  <canvas id="gameCanvas"></canvas>
+  <canvas id="gameCanvas" aria-label="لعبة سباق سيارات صحراوية"></canvas>
   <div id="hud" class="hidden">
-    <div class="hud-group">
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <div class="badge">🪙 <span id="hudCoins">0</span></div>
-        <div class="badge">🏁 <span id="hudDist">0</span>m / <span id="hudGoal">1000</span>m</div>
-      </div>
-      <div class="bar-wrap"><div id="fuelFill" class="bar-fill"></div><div class="bar-label">الوقود FUEL</div></div>
-      <div class="bar-wrap"><div id="nitroFill" class="bar-fill"></div><div class="bar-label">نيترو NITRO</div></div>
+    <div class="hud-stack">
+      <div class="badge">🪙 <span id="hudCoins">0</span></div>
+      <div class="badge">🏁 <span id="hudDistance">0</span> m</div>
     </div>
-    <button id="pauseBtn">❚❚</button>
-  </div>
-  <div id="controls" class="hidden">
-    <button id="btnBrake" class="ctrl-btn">◀<br>فرامل</button>
-    <div class="right-pedals">
-      <button id="btnNitro" class="ctrl-btn">🔥</button>
-      <button id="btnGas" class="ctrl-btn">▶<br>بنزين</button>
+    <div class="hud-stack" style="align-items:flex-end">
+      <div id="speedBadge" class="badge"><span id="speed">0</span><span class="speed-unit">KM/H</span></div>
+      <button id="pauseBtn" aria-label="إيقاف مؤقت">❚❚</button>
     </div>
   </div>
-  <div id="menuOverlay" class="overlay">
+  <div id="controls" class="hidden" aria-label="أزرار التحكم">
+    <div class="control-cluster">
+      <button id="leftBtn" class="ctrl" aria-label="يسار">◀<small>يسار</small></button>
+      <button id="rightBtn" class="ctrl" aria-label="يمين">▶<small>يمين</small></button>
+    </div>
+    <div class="control-cluster">
+      <button id="brakeBtn" class="ctrl" aria-label="فرامل">▼<small>فرامل</small></button>
+      <button id="nitroBtn" class="ctrl" aria-label="نيترو">⚡<small>نيترو</small></button>
+      <button id="gasBtn" class="ctrl" aria-label="تسارع">▲<small>تسارع</small></button>
+    </div>
+  </div>
+  <div id="menu" class="overlay">
     <div class="panel">
-      <h1>🏎️ سباق الصحراء والمدينة</h1>
-      <p class="sub">اجمع العملات وتجاوز المراحل لفتح أسرع السيارات</p>
-      <div class="top-coins">رصيدك: 🪙 <span id="menuCoins">0</span></div>
-      <div class="section-title">1. اختر المضمار (المرحلة)</div>
-      <div class="grid" id="trackGrid"></div>
-      <div class="section-title">2. المرآب (اختر أو اشترِ سيارة)</div>
-      <div class="grid" id="garageGrid"></div>
-      <button id="startBtn" class="btn">ابدأ السباق 🚀</button>
+      <h1>🏜️ Desert Rush</h1>
+      <p class="sub">انطلق في طريق الصحراء، تفادَ المركبات والجمال، واجمع عملات اللعبة لشراء سيارات وترقيتها.</p>
+      <div class="topline"><span class="pill">رصيدك: 🪙 <b id="menuCoins">0</b></span><span class="pill">أفضل مسافة: <b id="bestDistance">0</b> م</span></div>
+      <div class="section">المرآب — 10 سيارات من الكلاسيكية إلى الرياضية</div>
+      <div id="garage" class="grid"></div>
+      <button id="startBtn" class="main-btn">ابدأ السباق</button>
+      <p class="sub" style="margin:9px 0 0">العملات افتراضية داخل اللعبة فقط، ويُحفظ تقدمك على هذا الجهاز.</p>
     </div>
   </div>
-  <div id="endOverlay" class="overlay hidden">
-    <div class="panel">
-      <h1 id="endTitle">انتهى السباق!</h1>
-      <p id="endReason" class="sub">نفد الوقود قبل الوصول لخط النهاية</p>
-      <div class="stats-box">
-        <div class="stat-item"><span>المسافة المقطوعة</span><strong id="endDist">0m</strong></div>
-        <div class="stat-item"><span>العملات المكتسبة</span><strong id="endCoins">+0</strong></div>
-      </div>
-      <button id="restartBtn" class="btn">العب مرة أخرى 🔄</button>
-      <button id="toMenuBtn" class="btn btn-secondary">العودة إلى المرآب 🏠</button>
-    </div>
-  </div>
-<script>
-(() => {
-  const STORAGE_KEY = 'desert_city_rush_v1';
-  const defaultState = { coins: 0, unlockedCars: ['starter'], selectedCar: 'starter', selectedTrack: 'desert' };
-  let saveData = { ...defaultState };
-  try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) saveData = { ...defaultState, ...JSON.parse(raw) }; } catch (e) {}
-  const persist = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch (e) {} };
-
-  const CARS = [
-    { id: 'starter', name: 'سيارة البداية', color: '#f59e0b', roof: '#fef3c7', price: 0, maxSpeed: 640, accel: 520, fuelRate: 4.5, desc: 'متوازنة للانطلاق' },
-    { id: 'dune', name: 'وحش الصحراء 4x4', color: '#10b981', roof: '#d1fae5', price: 250, maxSpeed: 760, accel: 640, fuelRate: 4.0, desc: 'ثبات عالٍ وخزان أكبر' },
-    { id: 'sport', name: 'توربو المدينة', color: '#3b82f6', roof: '#dbeafe', price: 600, maxSpeed: 900, accel: 780, fuelRate: 4.8, desc: 'سرعة خارقة وتسارع سريع' },
-    { id: 'hyper', name: 'صاروخ الذهب', color: '#ef4444', roof: '#fee2e2', price: 1200, maxSpeed: 1080, accel: 940, fuelRate: 4.2, desc: 'أقوى سيارة في اللعبة' }
-  ];
-
-  const TRACKS = [
-    { id: 'desert', name: '🏜️ كثبان الصحراء', goal: 1000, skyTop: '#d97706', skyBottom: '#fde68a', groundFill: '#b45309', roadStroke: '#fef08a', hillAmp: 75, hillFreq: 0.0042, desc: 'تلال رملية ومنحدرات مثيرة' },
-    { id: 'city', name: '🌃 طريق المدينة السريع', goal: 1600, skyTop: '#0f172a', skyBottom: '#1e3a8a', groundFill: '#1e293b', roadStroke: '#38bdf8', hillAmp: 42, hillFreq: 0.0028, desc: 'جسر ليلي سريع وعوائق أكثر' }
-  ];
-
-  const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
-  let W = innerWidth, H = innerHeight;
-  const resize = () => { W = canvas.width = innerWidth; H = canvas.height = innerHeight; };
-  addEventListener('resize', resize); resize();
-
-  const menuOverlay = document.getElementById('menuOverlay'), endOverlay = document.getElementById('endOverlay');
-  const hud = document.getElementById('hud'), controls = document.getElementById('controls');
-  const trackGrid = document.getElementById('trackGrid'), garageGrid = document.getElementById('garageGrid');
-
-  function renderMenu() {
-    document.getElementById('menuCoins').textContent = saveData.coins;
-    trackGrid.innerHTML = '';
-    TRACKS.forEach(t => {
-      const div = document.createElement('div');
-      div.className = 'card' + (saveData.selectedTrack === t.id ? ' selected' : '');
-      div.innerHTML = `<h3>${t.name}</h3><small>${t.desc} (${t.goal}m)</small>`;
-      div.onclick = () => { saveData.selectedTrack = t.id; persist(); renderMenu(); };
-      trackGrid.appendChild(div);
-    });
-    garageGrid.innerHTML = '';
-    CARS.forEach(c => {
-      const unlocked = saveData.unlockedCars.includes(c.id), selected = saveData.selectedCar === c.id;
-      const div = document.createElement('div');
-      div.className = 'card' + (selected ? ' selected' : '');
-      const btnHtml = selected ? `<button class="btn-sm btn-equipped">مُختارة ✓</button>` : unlocked ? `<button class="btn-sm btn-equip">اختر السيارة</button>` : `<button class="btn-sm btn-buy">شراء 🪙 ${c.price}</button>`;
-      div.innerHTML = `<div class="car-preview" style="background:${c.color};border-top:6px solid ${c.roof};"></div><h3>${c.name}</h3><small>${c.desc}</small>${btnHtml}`;
-      div.onclick = () => {
-        if (unlocked) { saveData.selectedCar = c.id; persist(); renderMenu(); }
-        else if (saveData.coins >= c.price) { saveData.coins -= c.price; saveData.unlockedCars.push(c.id); saveData.selectedCar = c.id; persist(); renderMenu(); }
-      };
-      garageGrid.appendChild(div);
-    });
-  }
-
-  let running = false, paused = false, input = { gas: false, brake: false, nitro: false };
-  let player = {}, items = [], obstacles = [], runCoins = 0, lastTime = 0;
-  const getTrack = () => TRACKS.find(t => t.id === saveData.selectedTrack) || TRACKS[0];
-  const getCar = () => CARS.find(c => c.id === saveData.selectedCar) || CARS[0];
-  const terrainY = (x, tr) => x < 250 ? H * 0.72 : H * 0.72 + Math.sin(x * tr.hillFreq) * tr.hillAmp + Math.cos(x * tr.hillFreq * 0.5) * (tr.hillAmp * 0.45);
-  const terrainSlope = (x, tr) => Math.atan2(terrainY(x + 4, tr) - terrainY(x - 4, tr), 8);
-
-  function startGame() {
-    try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
-    const tr = getTrack(), car = getCar();
-    player = { x: 120, y: terrainY(120, tr) - 24, vx: 0, vy: 0, angle: 0, fuel: 100, nitro: 100, onGround: true, car, tr };
-    runCoins = 0; items = []; obstacles = [];
-    const goalPx = tr.goal * 20;
-    for (let px = 450; px < goalPx; px += 220) {
-      items.push({ x: px, type: 'coin', collected: false });
-      if (Math.random() < 0.35) items.push({ x: px + 60, type: 'coin', collected: false });
+  <div id="pauseOverlay" class="overlay hidden"><div class="panel"><h1>السباق متوقف</h1><p class="sub">خذ نفسًا ثم واصل القيادة.</p><button id="resumeBtn" class="main-btn">متابعة</button><button id="menuBtn" class="main-btn secondary">العودة إلى المرآب</button></div></div>
+  <div id="endOverlay" class="overlay hidden"><div class="panel"><h1 id="endTitle">انتهى السباق</h1><p id="endReason" class="sub"></p><div class="stats"><div><strong id="endDistance">0</strong><span>المسافة (م)</span></div><div><strong id="endEarned">0</strong><span>عملات مكتسبة</span></div><div><strong id="endOvertakes">0</strong><span>تجاوزات</span></div></div><button id="againBtn" class="main-btn">سباق جديد</button><button id="garageBtn" class="main-btn secondary">العودة إلى المرآب</button></div></div>
+  <script>
+  (() => {
+    'use strict';
+    const KEY = 'desert_rush_save_v2';
+    const defaults = { coins:0, unlocked:['classic'], selected:'classic', upgrades:{}, best:0 };
+    let save = {...defaults};
+    try {
+      const current = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (current && typeof current === 'object') save = {...defaults,...current};
+      else {
+        const legacy = JSON.parse(localStorage.getItem('desert_city_rush_v1') || 'null');
+        if (legacy && typeof legacy === 'object') {
+          const ids = {starter:'classic',dune:'pickup',sport:'coupe',hyper:'hyper'};
+          save.coins = Math.max(0,Number(legacy.coins)||0);
+          save.unlocked = [...new Set(['classic',...(Array.isArray(legacy.unlockedCars)?legacy.unlockedCars.map(id=>ids[id]).filter(Boolean):[])])];
+          save.selected = ids[legacy.selectedCar] && save.unlocked.includes(ids[legacy.selectedCar]) ? ids[legacy.selectedCar] : 'classic';
+        }
+      }
+    } catch (_) {}
+    if (!Array.isArray(save.unlocked)) save.unlocked = ['classic'];
+    if (!save.upgrades || typeof save.upgrades !== 'object') save.upgrades = {};
+    if (!save.unlocked.includes('classic')) save.unlocked.unshift('classic');
+    const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) {} };
+    const CARS = [
+      {id:'classic',name:'القديمة',price:0,color:'#a3a3a3',top:120,accel:70,handling:1.0,desc:'بداية بسيطة ومتينة'},
+      {id:'compact',name:'المدينة',price:250,color:'#38bdf8',top:145,accel:82,handling:1.03,desc:'خفيفة وسهلة التحكم'},
+      {id:'sedan',name:'سيدان الصحراء',price:650,color:'#f97316',top:170,accel:95,handling:1.04,desc:'توازن أفضل للطرق الطويلة'},
+      {id:'pickup',name:'بيك أب الرمال',price:1200,color:'#22c55e',top:195,accel:108,handling:1.05,desc:'ثبات على الطريق الرملي'},
+      {id:'rally',name:'رالي 4×4',price:2100,color:'#eab308',top:220,accel:120,handling:1.08,desc:'تسارع قوي وتحكم ثابت'},
+      {id:'coupe',name:'كوبيه توربو',price:3400,color:'#a78bfa',top:250,accel:135,handling:1.08,desc:'أسرع على الخط المستقيم'},
+      {id:'gt',name:'جراند تورر',price:5100,color:'#ec4899',top:280,accel:148,handling:1.1,desc:'قوة وسرعة لمسافات أطول'},
+      {id:'super',name:'سوبر سبورت',price:7300,color:'#ef4444',top:310,accel:160,handling:1.12,desc:'استجابة عالية وتسارع حاد'},
+      {id:'hyper',name:'هايبر صحراوية',price:9800,color:'#06b6d4',top:335,accel:170,handling:1.14,desc:'أداء رياضي متقدم'},
+      {id:'contour',name:'كونتور 360',price:13000,color:'#facc15',top:360,accel:180,handling:1.16,desc:'السيارة الأخيرة — سرعة قصوى 360 كم/س'}
+    ];
+    const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
+    let W=innerWidth,H=innerHeight,DPR=1;
+    function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0)}
+    addEventListener('resize',resize); resize();
+    const el=id=>document.getElementById(id);
+    const menu=el('menu'),hud=el('hud'),controls=el('controls'),pauseOverlay=el('pauseOverlay'),endOverlay=el('endOverlay');
+    let car=null, running=false, paused=false, last=0, distance=0, speed=0, earned=0, overtakes=0, nitro=100, spawnClock=0, coinClock=0, sceneryOffset=0;
+    let objects=[], particles=[], playerX=0, steering=0;
+    const input={left:false,right:false,gas:false,brake:false,nitro:false};
+    const selectedCar=()=>CARS.find(c=>c.id===save.selected)||CARS[0];
+    const level=id=>Math.max(0,Math.min(5,Number(save.upgrades[id]||0)));
+    const topSpeed=c=>Math.min(360,c.top+level(c.id)*5);
+    const acceleration=c=>c.accel+level(c.id)*7;
+    function renderGarage(){
+      el('menuCoins').textContent=Math.floor(save.coins);el('bestDistance').textContent=Math.floor(save.best);
+      const root=el('garage');root.replaceChildren();
+      CARS.forEach(c=>{
+        const owned=save.unlocked.includes(c.id), selected=save.selected===c.id, lv=level(c.id), card=document.createElement('article');
+        card.className='card'+(selected?' selected':'');
+        const head=document.createElement('div');head.className='car-head';
+        const swatch=document.createElement('div');swatch.className='car-swatch';swatch.style.background=c.color;
+        const txt=document.createElement('div');txt.innerHTML=`<div class="car-name">${c.name}</div><div class="car-meta">${c.desc}</div><div class="car-meta">السرعة ${topSpeed(c)} كم/س · ترقية ${lv}/5</div>`;
+        head.append(swatch,txt);card.append(head);
+        const actions=document.createElement('div');actions.className='car-actions';
+        const button=document.createElement('button');button.className='mini'+(owned?'':' buy');
+        if(!owned){button.textContent=`شراء 🪙 ${c.price}`;button.disabled=save.coins<c.price;button.onclick=()=>{if(save.coins<c.price)return;save.coins-=c.price;save.unlocked.push(c.id);save.selected=c.id;persist();renderGarage()};}
+        else {button.textContent=selected?'محددة ✓':'اختيار';button.onclick=()=>{save.selected=c.id;persist();renderGarage()};}
+        actions.append(button);
+        if(owned && lv<5){const up=document.createElement('button');up.className='mini upgrade';const cost=upgradeCost(c,lv);up.textContent=`ترقية ${cost} 🪙`;up.disabled=save.coins<cost;up.onclick=()=>{if(save.coins<cost)return;save.coins-=cost;save.upgrades[c.id]=lv+1;persist();renderGarage()};actions.append(up)}
+        else if(owned){const done=document.createElement('button');done.className='mini';done.textContent='MAX';done.disabled=true;actions.append(done)}
+        card.append(actions);root.append(card);
+      });
     }
-    for (let px = 1600; px < goalPx; px += 1550) items.push({ x: px, type: 'fuel', collected: false });
-    for (let px = 1100; px < goalPx - 400; px += (tr.id === 'city' ? 950 : 1250)) obstacles.push({ x: px, hit: false });
-    document.getElementById('hudGoal').textContent = tr.goal;
-    menuOverlay.classList.add('hidden'); endOverlay.classList.add('hidden');
-    hud.classList.remove('hidden'); controls.classList.remove('hidden');
-    running = true; paused = false; lastTime = performance.now();
-    requestAnimationFrame(loop);
-  }
-
-  function finishGame(won, reason) {
-    running = false; saveData.coins += runCoins; persist();
-    hud.classList.add('hidden'); controls.classList.add('hidden'); endOverlay.classList.remove('hidden');
-    document.getElementById('endTitle').textContent = won ? '🏆 فزت بالمرحلة!' : '💥 انتهى السباق!';
-    document.getElementById('endReason').textContent = reason;
-    document.getElementById('endDist').textContent = Math.floor(player.x / 20) + 'm';
-    document.getElementById('endCoins').textContent = '+' + runCoins;
-  }
-
-  function bindHold(el, key) {
-    const on = e => { e.preventDefault(); input[key] = true; el.classList.add('active'); };
-    const off = e => { e.preventDefault(); input[key] = false; el.classList.remove('active'); };
-    el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off);
-    el.addEventListener('pointerleave', off); el.addEventListener('pointercancel', off);
-  }
-  bindHold(document.getElementById('btnGas'), 'gas');
-  bindHold(document.getElementById('btnBrake'), 'brake');
-  bindHold(document.getElementById('btnNitro'), 'nitro');
-
-  addEventListener('keydown', e => { if (e.code === 'ArrowRight' || e.code === 'KeyD') input.gas = true; if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.brake = true; if (e.code === 'Space') input.nitro = true; });
-  addEventListener('keyup', e => { if (e.code === 'ArrowRight' || e.code === 'KeyD') input.gas = false; if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.brake = false; if (e.code === 'Space') input.nitro = false; });
-
-  document.getElementById('startBtn').onclick = startGame;
-  document.getElementById('restartBtn').onclick = startGame;
-  document.getElementById('toMenuBtn').onclick = () => { endOverlay.classList.add('hidden'); menuOverlay.classList.remove('hidden'); renderMenu(); };
-  document.getElementById('pauseBtn').onclick = () => {
-    paused = !paused; document.getElementById('pauseBtn').textContent = paused ? '▶' : '❚❚';
-    if (!paused) { lastTime = performance.now(); requestAnimationFrame(loop); }
-  };
-
-  function update(dt) {
-    const { car, tr } = player;
-    const usingNitro = input.nitro && player.nitro > 0 && input.gas;
-    const boost = usingNitro ? 1.45 : 1;
-    player.nitro = usingNitro ? Math.max(0, player.nitro - 32 * dt) : Math.min(100, player.nitro + 10 * dt);
-    if (input.gas) player.vx += car.accel * boost * dt;
-    else if (input.brake) player.vx -= car.accel * 1.1 * dt;
-    else player.vx *= Math.pow(0.25, dt);
-    player.vx = Math.max(-220, Math.min(car.maxSpeed * boost, player.vx));
-    player.x = Math.max(80, player.x + player.vx * dt);
-
-    const gY = terrainY(player.x, tr) - 22, slope = terrainSlope(player.x, tr);
-    if (player.y < gY - 2) { player.vy += 1250 * dt; player.y += player.vy * dt; player.onGround = false; player.angle += 0.6 * dt; }
-    else { player.y = gY; player.vy = 0; player.onGround = true; player.angle += (slope - player.angle) * Math.min(1, 14 * dt); }
-
-    player.fuel = Math.max(0, player.fuel - (input.gas ? car.fuelRate * 1.3 : car.fuelRate * 0.55) * dt);
-    items.forEach(it => { if (!it.collected && Math.abs(player.x - it.x) < 46) { it.collected = true; if (it.type === 'coin') runCoins += 10; else player.fuel = Math.min(100, player.fuel + 45); } });
-    obstacles.forEach(ob => { if (!ob.hit && Math.abs(player.x - ob.x) < 40 && player.onGround) { ob.hit = true; player.vx *= 0.35; player.fuel = Math.max(0, player.fuel - 14); } });
-
-    const distMeters = Math.floor(player.x / 20);
-    document.getElementById('hudCoins').textContent = runCoins;
-    document.getElementById('hudDist').textContent = distMeters;
-    document.getElementById('fuelFill').style.width = player.fuel + '%';
-    document.getElementById('nitroFill').style.width = player.nitro + '%';
-    if (distMeters >= tr.goal) { runCoins += tr.id === 'city' ? 150 : 80; finishGame(true, 'أكملت المضمار بنجاح وحصلت على مكافأة الفوز!'); }
-    else if (player.fuel <= 0 && Math.abs(player.vx) < 25) finishGame(false, 'نفد الوقود قبل الوصول إلى خط النهاية!');
-  }
-
-  function draw() {
-    const { tr, car } = player, camX = player.x - W * 0.26;
-    const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, tr.skyTop); grad.addColorStop(1, tr.skyBottom);
-    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
-
-    ctx.fillStyle = tr.id === 'city' ? 'rgba(15,23,42,0.55)' : 'rgba(180,83,9,0.28)';
-    for (let i = -1; i < Math.ceil(W / 180) + 2; i++) {
-      const bx = i * 180 - ((camX * 0.25) % 180);
-      if (tr.id === 'city') { const bh = 110 + ((Math.abs(i) * 53) % 130); ctx.fillRect(bx, H * 0.72 - bh, 110, bh + 150); }
-      else { ctx.beginPath(); ctx.arc(bx + 90, H * 0.76, 130, Math.PI, 0); ctx.fill(); }
+    function upgradeCost(c,lv){return Math.round(Math.max(100,c.price*.28+220)*(lv+1))}
+    function project(z){const horizon=H*.28, bottom=H*.92, p=1-z;return {y:horizon+Math.pow(p,1.55)*(bottom-horizon), half:W*(.08+.43*Math.pow(p,1.2))}}
+    function roadCenter(y){return W*.5+Math.sin((y/H)*2.1+sceneryOffset*.001)*W*.018}
+    function start(){
+      car=selectedCar();running=true;paused=false;distance=0;speed=0;earned=0;overtakes=0;nitro=100;playerX=0;steering=0;objects=[];particles=[];spawnClock=0;coinClock=0;last=performance.now();
+      menu.classList.add('hidden');pauseOverlay.classList.add('hidden');endOverlay.classList.add('hidden');hud.classList.remove('hidden');controls.classList.remove('hidden');requestAnimationFrame(loop)
     }
-
-    ctx.beginPath(); ctx.moveTo(0, H);
-    for (let sx = 0; sx <= W + 20; sx += 16) ctx.lineTo(sx, terrainY(camX + sx, tr));
-    ctx.lineTo(W, H); ctx.closePath(); ctx.fillStyle = tr.groundFill; ctx.fill();
-
-    ctx.beginPath();
-    for (let sx = 0; sx <= W + 20; sx += 16) { const wy = terrainY(camX + sx, tr); sx === 0 ? ctx.moveTo(sx, wy) : ctx.lineTo(sx, wy); }
-    ctx.strokeStyle = tr.roadStroke; ctx.lineWidth = 5; ctx.stroke();
-
-    const finishX = tr.goal * 20 - camX;
-    if (finishX > -40 && finishX < W + 40) {
-      const fy = terrainY(tr.goal * 20, tr);
-      ctx.fillStyle = '#fff'; ctx.fillRect(finishX, fy - 110, 6, 110);
-      ctx.fillStyle = '#22c55e'; ctx.fillRect(finishX + 6, fy - 110, 48, 30);
+    function finish(reason){if(!running)return;running=false;save.coins+=earned;save.best=Math.max(save.best,Math.floor(distance));persist();hud.classList.add('hidden');controls.classList.add('hidden');el('endTitle').textContent=distance>=2500?'🏁 وصلت إلى نهاية الطريق!':'انتهى السباق';el('endReason').textContent=reason;el('endDistance').textContent=Math.floor(distance);el('endEarned').textContent=earned;el('endOvertakes').textContent=overtakes;endOverlay.classList.remove('hidden')}
+    function addObject(type,lane,z=1){objects.push({type,lane,z,drift:Math.random()<.32?(Math.random()<.5?-1:1):0,passed:false,phase:Math.random()*6.28})}
+    function handleInput(dt){
+      const steer=(input.right?1:0)-(input.left?1:0),control=car.handling+level(car.id)*.025;steering+=(steer-steering)*Math.min(1,control*12*dt);playerX=Math.max(-.88,Math.min(.88,playerX+steering*control*1.5*dt));
+      const cap=topSpeed(car);if(input.gas)speed=Math.min(cap,speed+acceleration(car)*.42*dt);else speed=Math.max(0,speed-12*dt);
+      if(input.brake)speed=Math.max(0,speed-115*dt);
+      if(input.nitro&&nitro>0&&speed>10){speed=Math.min(cap,speed+81*dt);nitro=Math.max(0,nitro-24*dt)}else nitro=Math.min(100,nitro+7*dt);
     }
-
-    items.forEach(it => {
-      if (it.collected) return;
-      const sx = it.x - camX; if (sx < -40 || sx > W + 40) return;
-      const sy = terrainY(it.x, tr) - 24;
-      if (it.type === 'coin') { ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(sx, sy, 12, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2; ctx.stroke(); }
-      else { ctx.fillStyle = '#ef4444'; ctx.fillRect(sx - 12, sy - 16, 24, 28); ctx.fillStyle = '#fff'; ctx.fillRect(sx - 6, sy - 10, 12, 6); }
-    });
-
-    obstacles.forEach(ob => {
-      const sx = ob.x - camX; if (sx < -40 || sx > W + 40) return;
-      const sy = terrainY(ob.x, tr);
-      ctx.fillStyle = ob.hit ? '#64748b' : '#f97316';
-      ctx.beginPath(); ctx.moveTo(sx - 14, sy); ctx.lineTo(sx, sy - 28); ctx.lineTo(sx + 14, sy); ctx.closePath(); ctx.fill();
-    });
-
-    ctx.save(); ctx.translate(player.x - camX, player.y); ctx.rotate(player.angle);
-    if (input.nitro && player.nitro > 0 && input.gas) {
-      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.moveTo(-36, 2); ctx.lineTo(-64 - Math.random() * 18, 7); ctx.lineTo(-36, 12); ctx.fill();
+    function loop(now){if(!running||paused)return;const dt=Math.min(.04,(now-last)/1000||0);last=now;update(dt);draw();requestAnimationFrame(loop)}
+    function update(dt){
+      handleInput(dt);const kmh=Math.max(0,speed), mps=kmh/3.6;distance+=mps*dt;sceneryOffset+=kmh*dt;
+      const progress=Math.min(1,distance/2500), difficulty=1+progress*.55;
+      spawnClock-=dt;if(spawnClock<=0){const r=Math.random();addObject(r<.27?'truck':r<.58?'car':'camel',Math.floor(Math.random()*3)-1,1);spawnClock=Math.max(.58,1.35-Math.min(.55,progress*.5))}
+      coinClock-=dt;if(coinClock<=0){addObject('coin',Math.floor(Math.random()*3)-1,1);coinClock=.68}
+      const playerLane=playerX;
+      for(const o of objects){o.z-=(.09+kmh/360*.32)*difficulty*dt;o.phase+=dt*2.5;if(o.type==='camel'&&o.drift)o.lane=Math.max(-1,Math.min(1,o.lane+Math.sin(o.phase)*dt*.15*o.drift));
+        const laneGap=Math.abs(o.lane-playerLane);
+        if(o.type==='coin'&&o.z<.115&&o.z>.035&&laneGap<.48){o.passed=true;earned+=5;}
+        if(o.type!=='coin'&&!o.passed&&o.z<.105&&o.z>.045&&laneGap<.42){o.passed=true;speed*=.48;earned=Math.max(0,earned-2);particles.push({x:o.lane,y:.78,life:.45,color:'#fb7185'});}
+        if(o.type!=='coin'&&!o.passed&&o.z<=.015){o.passed=true;overtakes++;earned+=12;}
+      }
+      objects=objects.filter(o=>o.z>-.02&&!o.passed || (o.type!=='coin'&&o.passed&&o.z>-.02));
+      // Passed vehicles clear once well behind the player; coins disappear after collection.
+      objects=objects.filter(o=>o.type==='coin'?(!o.passed&&o.z>-.02):(o.z>-.18));
+      // Reward distance in small intervals so longer, careful runs earn more coins.
+      if(Math.floor(distance/100)>Math.floor((distance-mps*dt)/100))earned+=Math.max(1,Math.floor(kmh/120));
+      el('hudCoins').textContent=Math.floor(save.coins+earned);el('hudDistance').textContent=Math.floor(distance);el('speed').textContent=Math.round(kmh);
+      if(distance>=2500)finish('أنهيت مسافة السباق! أُضيفت العملات إلى رصيدك.');
+      else if(distance>120&&speed<3)finish('توقفت السيارة بعد الاصطدام. حاول تفادي المركبات والعوائق.');
     }
-    ctx.fillStyle = car.color; ctx.beginPath(); ctx.roundRect(-36, -12, 72, 22, 8); ctx.fill();
-    ctx.fillStyle = car.roof; ctx.beginPath(); ctx.roundRect(-18, -25, 38, 15, 6); ctx.fill();
-    [-22, 22].forEach(wx => {
-      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(wx, 12, 11, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.arc(wx, 12, 5, 0, Math.PI * 2); ctx.fill();
-    });
-    ctx.restore();
-  }
-
-  function loop(now) {
-    if (!running || paused) return;
-    const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
-    update(dt); draw(); requestAnimationFrame(loop);
-  }
-  renderMenu();
-})();
-</script>
+    function drawDesert(){
+      const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#75b9d3');sky.addColorStop(.42,'#f1c078');sky.addColorStop(1,'#d69242');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+      const sunX=W*.78,sunY=H*.19;ctx.fillStyle='#ffe6a1';ctx.beginPath();ctx.arc(sunX,sunY,Math.min(W,H)*.075,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#bd8145';ctx.beginPath();ctx.moveTo(0,H*.54);for(let x=0;x<=W+40;x+=40)ctx.lineTo(x,H*.48+Math.sin(x*.009+sceneryOffset*.0003)*H*.045);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+      ctx.fillStyle='#d19a56';ctx.beginPath();ctx.moveTo(0,H*.66);for(let x=0;x<=W+40;x+=32)ctx.lineTo(x,H*.59+Math.sin(x*.013-sceneryOffset*.00045)*H*.035);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+      for(let i=0;i<10;i++){const x=((i*173-sceneryOffset*.16)%(W+100)+W+100)%(W+100)-40;const y=H*.48+(i%3)*H*.035;ctx.fillStyle='#526b3f';ctx.fillRect(x,y,5,32);ctx.fillRect(x-9,y+8,23,5);ctx.fillRect(x-5,y-2,4,14);}
+    }
+    function drawRoad(){
+      const top=H*.28,bottom=H*.94,cxTop=roadCenter(top),cxBottom=roadCenter(bottom),halfTop=W*.08,halfBottom=W*.51;
+      ctx.fillStyle='#594838';ctx.beginPath();ctx.moveTo(cxTop-halfTop-9,top);ctx.lineTo(cxTop+halfTop+9,top);ctx.lineTo(cxBottom+halfBottom+9,bottom);ctx.lineTo(cxBottom-halfBottom-9,bottom);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#4a4b46';ctx.beginPath();ctx.moveTo(cxTop-halfTop,top);ctx.lineTo(cxTop+halfTop,top);ctx.lineTo(cxBottom+halfBottom,bottom);ctx.lineTo(cxBottom-halfBottom,bottom);ctx.closePath();ctx.fill();
+      // Receding lane dividers and road-edge reflectors.
+      for(let n=0;n<2;n++){const xTop=cxTop-halfTop+(n+1)*halfTop*2/3,xBottom=cxBottom-halfBottom+(n+1)*halfBottom*2/3;ctx.strokeStyle='#f7e7b4aa';ctx.lineWidth=2;ctx.setLineDash([10,13]);ctx.beginPath();ctx.moveTo(xTop,top);ctx.lineTo(xBottom,bottom);ctx.stroke();ctx.setLineDash([])}
+      for(let i=0;i<15;i++){const z=((i/15+sceneryOffset*.0007)%1),p=project(z),c=roadCenter(p.y);ctx.fillStyle='#fff4ce';ctx.fillRect(c-p.half-5,p.y,Math.max(2,p.half*.018),Math.max(2,H*.008));ctx.fillRect(c+p.half+3,p.y,Math.max(2,p.half*.018),Math.max(2,H*.008));}
+    }
+    function drawVehicle(x,y,w,h,color,type='car',playerVehicle=false){
+      ctx.save();ctx.translate(x,y);
+      const shadowW=w*1.12;ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(0,h*.48,shadowW*.48,h*.17,0,0,Math.PI*2);ctx.fill();
+      if(type==='camel'){
+        ctx.strokeStyle='#6b3b1d';ctx.lineWidth=Math.max(2,w*.06);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-w*.24,h*.2);ctx.lineTo(-w*.28,h*.52);ctx.moveTo(-w*.05,h*.22);ctx.lineTo(-w*.07,h*.52);ctx.moveTo(w*.17,h*.22);ctx.lineTo(w*.22,h*.5);ctx.stroke();
+        ctx.fillStyle='#b97839';ctx.beginPath();ctx.ellipse(0,0,w*.33,h*.25,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(w*.31,-h*.14,w*.1,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#b97839';ctx.lineWidth=w*.08;ctx.beginPath();ctx.moveTo(w*.32,-h*.16);ctx.lineTo(w*.38,-h*.32);ctx.stroke();ctx.fillStyle='#24170f';ctx.beginPath();ctx.arc(w*.34,-h*.16,Math.max(1,w*.018),0,Math.PI*2);ctx.fill();
+      } else {
+        const truck=type==='truck';ctx.fillStyle='#171717';ctx.fillRect(-w*.46,-h*.3,w*.92,h*.67);
+        ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(-w*.39,-h*.46,w*.78,h*(truck?1.12:.94),Math.min(w*.16,10));ctx.fill();
+        if(truck){ctx.fillStyle='#64748b';ctx.fillRect(-w*.32,-h*.35,w*.64,h*.42);ctx.fillStyle='#dbeafe';ctx.fillRect(-w*.29,-h*.31,w*.58,h*.22)}
+        else {ctx.fillStyle='#bfe5f4';ctx.beginPath();ctx.roundRect(-w*.27,-h*.31,w*.54,h*.27,Math.min(w*.1,8));ctx.fill();ctx.fillStyle='#ffffff88';ctx.fillRect(-w*.04,-h*.3,w*.035,h*.25)}
+        ctx.fillStyle='#fef3c7';ctx.fillRect(-w*.31,h*.31,w*.17,h*.07);ctx.fillRect(w*.14,h*.31,w*.17,h*.07);ctx.fillStyle='#1f2937';ctx.fillRect(-w*.43,h*.12,w*.12,h*.19);ctx.fillRect(w*.31,h*.12,w*.12,h*.19);
+        if(playerVehicle){ctx.fillStyle='#0f172a';ctx.fillRect(-w*.32,h*.12,w*.64,h*.06);ctx.fillStyle='#fbbf24';ctx.fillRect(-w*.08,-h*.02,w*.16,h*.08)}
+      }
+      ctx.restore();
+    }
+    function draw(){
+      drawDesert();drawRoad();
+      const sorted=[...objects].sort((a,b)=>b.z-a.z);
+      for(const o of sorted){if(o.z<=0||o.z>1)continue;const p=project(o.z),cx=roadCenter(p.y),x=cx+o.lane*p.half*.62;let scale=.15+Math.pow(1-o.z,1.35)*.95;
+        if(o.type==='coin'){const r=Math.max(4,13*scale);ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.ellipse(x,p.y,r*.72,r,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff0a8';ctx.lineWidth=Math.max(1,2*scale);ctx.stroke();ctx.fillStyle='#8a4b08';ctx.font=`bold ${Math.max(7,12*scale)}px system-ui`;ctx.textAlign='center';ctx.fillText('★',x,p.y+r*.35);}
+        else {const type=o.type==='camel'?'camel':o.type;const w=Math.max(13,(type==='truck'?52:42)*scale),h=Math.max(17,(type==='camel'?48:65)*scale);drawVehicle(x,p.y,w,h,type==='truck'?'#e5e7eb':type==='camel'?'#b97839':['#e11d48','#2563eb','#0f766e'][Math.floor(o.phase)%3],type,false)}
+      }
+      const py=H*.81,px=W*.5+playerX*W*.32,pw=Math.min(68,W*.15),ph=pw*1.38;drawVehicle(px,py,pw,ph,car.color,'car',true);
+      // Speedometer arc and nitro strip remain legible over the landscape.
+      const bx=W*.5,by=H*.105,r=Math.min(39,W*.09);ctx.strokeStyle='#ffffff40';ctx.lineWidth=4;ctx.beginPath();ctx.arc(bx,by,r,Math.PI*.8,Math.PI*2.2);ctx.stroke();ctx.strokeStyle='#fbbf24';ctx.beginPath();ctx.arc(bx,by,r,Math.PI*.8,Math.PI*.8+(Math.PI*1.4)*(speed/topSpeed(car)));ctx.stroke();
+      ctx.fillStyle='#111827aa';ctx.fillRect(W*.5-48,H*.17,96,5);ctx.fillStyle='#38bdf8';ctx.fillRect(W*.5-48,H*.17,96*nitro/100,5);
+      for(const p of particles){p.life-=.02;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(W*.5+p.x*W*.32,H*.78,Math.max(2,p.life*12),0,Math.PI*2);ctx.fill()}particles=particles.filter(p=>p.life>0);
+    }
+    function bindHold(id,key){const b=el(id),on=e=>{e.preventDefault();input[key]=true;b.classList.add('active');},off=e=>{e.preventDefault();input[key]=false;b.classList.remove('active')};b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(evt=>b.addEventListener(evt,off));}
+    bindHold('leftBtn','left');bindHold('rightBtn','right');bindHold('gasBtn','gas');bindHold('brakeBtn','brake');bindHold('nitroBtn','nitro');
+    addEventListener('keydown',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')input.left=true;if(e.code==='ArrowRight'||e.code==='KeyD')input.right=true;if(e.code==='ArrowUp'||e.code==='KeyW')input.gas=true;if(e.code==='ArrowDown'||e.code==='KeyS')input.brake=true;if(e.code==='Space')input.nitro=true});
+    addEventListener('keyup',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')input.left=false;if(e.code==='ArrowRight'||e.code==='KeyD')input.right=false;if(e.code==='ArrowUp'||e.code==='KeyW')input.gas=false;if(e.code==='ArrowDown'||e.code==='KeyS')input.brake=false;if(e.code==='Space')input.nitro=false});
+    el('startBtn').onclick=start;el('againBtn').onclick=start;
+    el('pauseBtn').onclick=()=>{if(!running)return;paused=true;pauseOverlay.classList.remove('hidden')};
+    el('resumeBtn').onclick=()=>{paused=false;pauseOverlay.classList.add('hidden');last=performance.now();requestAnimationFrame(loop)};
+    el('menuBtn').onclick=()=>{running=false;paused=false;pauseOverlay.classList.add('hidden');hud.classList.add('hidden');controls.classList.add('hidden');menu.classList.remove('hidden');renderGarage()};
+    el('garageBtn').onclick=()=>{endOverlay.classList.add('hidden');menu.classList.remove('hidden');renderGarage()};
+    renderGarage();
+    // Keep the selected vehicle visible and ensure no game starts without an owned car.
+    if(!save.unlocked.includes(save.selected))save.selected='classic';persist();renderGarage();
+  })();
+  </script>
 </body>
 </html>
